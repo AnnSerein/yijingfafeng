@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>🧬 精神熵增诊断 · 抽象发疯版</title>
+  <!-- Vue 3 & html2canvas -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a0b2e 0%, #2e1a47 40%, #1e3a5f 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', 'Patrick Hand', 'Comic Sans MS', cursive, sans-serif;
+      padding: 16px;
+    }
+    #app {
+      background: rgba(20, 10, 30, 0.65);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 48px;
+      padding: 28px 20px;
+      max-width: 520px;
+      width: 100%;
+      box-shadow: 0 25px 40px rgba(0,0,0,0.5), 0 0 0 2px #a06eff33 inset;
+      border: 1px solid #b87cff;
+      text-align: center;
+      color: #f0e9ff;
+    }
+    h1 {
+      font-size: 2.4rem;
+      font-weight: 900;
+      text-shadow: 4px 4px 0 #6d28d9;
+      letter-spacing: 2px;
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+    h2 {
+      font-size: 1.8rem;
+      color: #ffdb9f;
+      text-shadow: 2px 2px 0 #9b4dff;
+    }
+    h3 {
+      color: #cfb3ff;
+      margin: 16px 0 8px;
+      font-size: 1.3rem;
+    }
+    button {
+      background: #facc15;
+      border: none;
+      border-radius: 60px;
+      padding: 14px 28px;
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #1e102f;
+      border-bottom: 6px solid #b45309;
+      cursor: pointer;
+      transition: all 0.05s;
+      box-shadow: 0 8px 0 #92400e;
+      margin: 12px 6px;
+      font-family: inherit;
+      border: 2px solid #fef9c3;
+      letter-spacing: 1px;
+    }
+    button:active {
+      transform: translateY(6px);
+      box-shadow: 0 2px 0 #92400e;
+      border-bottom-width: 2px;
+    }
+    .card {
+      background: rgba(45, 25, 70, 0.8);
+      backdrop-filter: blur(4px);
+      border-radius: 40px;
+      padding: 30px 16px;
+      margin: 16px 0;
+      border: 3px dashed #c084fc;
+      box-shadow: inset 0 0 20px #00000055, 0 10px 20px #00000033;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 24px;
+    }
+    .option-btn {
+      background: #2e1c4a;
+      border-bottom: 5px solid #6d28d9;
+      box-shadow: 0 5px 0 #4c1d95;
+      color: #f3e8ff;
+      font-size: 1.2rem;
+      padding: 18px 12px;
+      white-space: normal;
+      word-break: break-word;
+      border-radius: 60px;
+      border: 1px solid #a78bfa;
+    }
+    progress {
+      width: 100%;
+      height: 18px;
+      border-radius: 30px;
+      margin: 16px 0;
+      accent-color: #fbbf24;
+    }
+    progress::-webkit-progress-bar { background-color: #38255b; border-radius: 30px; }
+    progress::-webkit-progress-value { background-color: #fbbf24; border-radius: 30px; }
+
+    .result-card {
+      background: #25173a;
+      border-radius: 40px;
+      padding: 24px 16px;
+      border: 4px solid #eab308;
+      box-shadow: 0 0 30px #a855f7;
+      margin: 10px 0 20px;
+    }
+    .dimension-bar {
+      display: flex;
+      align-items: center;
+      margin: 12px 0;
+      gap: 8px;
+    }
+    .dimension-label {
+      width: 90px;
+      text-align: right;
+      font-weight: bold;
+      color: #ddd6fe;
+      font-size: 0.9rem;
+    }
+    .bar-bg {
+      flex: 1;
+      height: 18px;
+      background: #1f1235;
+      border-radius: 40px;
+      border: 1px solid #7e22ce;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #fbbf24, #f97316);
+      border-radius: 40px;
+      box-shadow: 0 0 8px #fcd34d;
+    }
+    .dimension-value {
+      min-width: 45px;
+      text-align: left;
+      color: #fde68a;
+    }
+    .total-badge {
+      font-size: 2rem;
+      background: #1e102f;
+      padding: 12px 20px;
+      border-radius: 60px;
+      display: inline-block;
+      margin: 10px 0;
+      border: 2px solid #c084fc;
+    }
+    .meme-emoji {
+      font-size: 3.5rem;
+      line-height: 1;
+      filter: drop-shadow(0 4px 4px black);
+    }
+    .share-btn {
+      background: #10b981;
+      border-bottom-color: #047857;
+      box-shadow: 0 5px 0 #065f46;
+    }
+    .small-note {
+      margin-top: 12px;
+      opacity: 0.8;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- 开始页 -->
+    <div v-if="status === 'start'">
+      <h1>🌀 精神熵增<br>诊断器</h1>
+      <div style="font-size:4rem; margin:10px 0;">🧠💥🌀</div>
+      <p style="font-size:1.3rem; margin-bottom:20px;">15道发疯题 · 测测你的抽象人格</p>
+      <button @click="startTest">⚡ 开始发疯 ⚡</button>
+      <p class="small-note">—— 非严肃，纯属解构 ——</p>
+    </div>
+
+    <!-- 答题页 -->
+    <div v-else-if="status === 'testing'">
+      <div class="card">
+        <p style="font-size:1.8rem; margin-bottom:8px;">{{ currentIndex + 1 }} / {{ questions.length }}</p>
+        <p style="font-size:1.5rem; font-weight:bold; line-height:1.4;">{{ questions[currentIndex].text }}</p>
+        <div class="options">
+          <button class="option-btn" @click="select('A')">{{ questions[currentIndex].A }}</button>
+          <button class="option-btn" @click="select('B')">{{ questions[currentIndex].B }}</button>
+        </div>
+      </div>
+      <progress :value="currentIndex + 1" :max="questions.length"></progress>
+      <p style="opacity:0.7;">选最符合你内心崩溃状态的那个</p>
+    </div>
+
+    <!-- 结果页 -->
+    <div v-else-if="status === 'result'">
+      <div class="result-card" ref="resultCard">
+        <div class="meme-emoji">{{ result.emoji }}</div>
+        <div class="total-badge">{{ result.title }}</div>
+        <p style="font-size:1.2rem; margin: 16px 0; font-style:italic; background:#2e1b4a; padding:12px; border-radius:30px;">
+          “{{ result.quote }}”
+        </p>
+        
+        <h3>📊 维度解体指数</h3>
+        <div v-for="dim in dimensions" :key="dim.key" class="dimension-bar">
+          <span class="dimension-label">{{ dim.name }}</span>
+          <div class="bar-bg">
+            <div class="bar-fill" :style="{ width: dim.score + '%' }"></div>
+          </div>
+          <span class="dimension-value">{{ dim.score }}%</span>
+        </div>
+        
+        <p style="margin-top:24px; border-top:1px dashed #a78bfa; padding-top:16px;">
+          {{ result.desc }}
+        </p>
+        <p style="margin-top:10px; opacity:0.7;">—— 本测试由「抽象维度委员会」认证 ——</p>
+      </div>
+      <button @click="shareResult" class="share-btn">📸 保存疯癫卡片</button>
+      <button @click="reset">🔄 重新发疯</button>
+    </div>
+  </div>
+
+  <script>
+    const { createApp, ref, reactive, computed } = Vue;
+
+    createApp({
+      setup() {
+        const status = ref('start');
+        const currentIndex = ref(0);
+        const answers = ref([]);         // 存储 'A' 或 'B'
+        const resultCard = ref(null);
+        
+        // 最终结果数据
+        const result = reactive({
+          title: '',
+          emoji: '',
+          quote: '',
+          desc: '',
+          typeKey: ''
+        });
+
+        // 五个维度 (0-100 初始)
+        const dimensions = reactive([
+          { key: 'clarity', name: '🧩 自我清晰度', score: 0 },
+          { key: 'boundary', name: '🚧 边界弹性', score: 0 },
+          { key: 'crazy', name: '🤪 发疯阈值', score: 0 },
+          { key: 'social', name: '📵 社交能耗', score: 0 },
+          { key: 'entropy', name: '🌪️ 情绪熵值', score: 0 }
+        ]);
+
+        // ---------- 15道发疯题目 (每题映射到5个维度加分规则) ----------
+        // 维度映射设计：A选项加分给某些维度，B选项加分给另一些。
+        // 初始每个维度0，每道题根据选择增加 0~20 分，最后总分100封顶。
+        const questions = [
+          { 
+            text: '你正走在路上，突然开始下雨，你的第一反应？', 
+            A: '🌧️ 冷静找屋檐，顺便欣赏雨景', 
+            B: '🤯 原地大喊“为什么偏偏是我！”然后淋雨狂奔',
+            mapA: { clarity: 15, boundary: 10, crazy: -5, social: 5, entropy: -10 },
+            mapB: { clarity: -10, boundary: -5, crazy: 20, social: -5, entropy: 15 }
+          },
+          { 
+            text: '手机电量掉到1%，你还没带充电宝，你会？', 
+            A: '📴 淡定关机，享受“失联”的宁静', 
+            B: '🔋 疯狂找陌生人借充电线，愿意叫爸爸',
+            mapA: { clarity: 15, boundary: 15, crazy: -10, social: 20, entropy: -15 },
+            mapB: { clarity: -15, boundary: -10, crazy: 15, social: -15, entropy: 10 }
+          },
+          { 
+            text: '朋友发来一句“在吗？”，没有后文，你通常？', 
+            A: '👻 假装没看见，三天后回“刚看到”', 
+            B: '😱 脑补了一万种可能，秒回“怎么了！！！”',
+            mapA: { clarity: 10, boundary: 20, crazy: -5, social: 15, entropy: -10 },
+            mapB: { clarity: -10, boundary: -15, crazy: 10, social: -10, entropy: 20 }
+          },
+          { 
+            text: '你觉得自己在 KTV 的表现更接近？', 
+            A: '🎤 坐在角落吃果盘，拒绝递来的麦克风', 
+            B: '🎶 抢麦唱《恋爱ing》并站上茶几',
+            mapA: { clarity: 5, boundary: 10, crazy: -15, social: 20, entropy: -5 },
+            mapB: { clarity: -5, boundary: -20, crazy: 25, social: -20, entropy: 15 }
+          },
+          { 
+            text: '如果必须变成一种食物，你选？', 
+            A: '🥑 安静的牛油果，内核坚硬', 
+            B: '🌶️ 爆炸的辣椒，谁碰谁流泪',
+            mapA: { clarity: 15, boundary: 10, crazy: -10, social: 5, entropy: -5 },
+            mapB: { clarity: -10, boundary: -10, crazy: 20, social: -5, entropy: 20 }
+          },
+          { 
+            text: '你对于“内卷”的真实态度？', 
+            A: '🧘 卷不动，但躺着也焦虑', 
+            B: '💢 谁卷我，我创谁',
+            mapA: { clarity: 5, boundary: 5, crazy: 0, social: 5, entropy: 15 },
+            mapB: { clarity: -10, boundary: -10, crazy: 15, social: -5, entropy: 10 }
+          },
+          { 
+            text: '深夜emo时，你会？', 
+            A: '📝 写小作文发微博，然后设为仅自己可见', 
+            B: '🎧 单曲循环《水星记》并流泪到天明',
+            mapA: { clarity: 10, boundary: 5, crazy: -5, social: 10, entropy: 5 },
+            mapB: { clarity: -15, boundary: -5, crazy: 5, social: -10, entropy: 25 }
+          },
+          { 
+            text: '看到同事在工位哭，你会？', 
+            A: '🤐 默默递纸巾，假装没看见', 
+            B: '😭 过去问“怎么了”然后一起抱头痛哭',
+            mapA: { clarity: 10, boundary: 15, crazy: -10, social: 15, entropy: -5 },
+            mapB: { clarity: -10, boundary: -20, crazy: 15, social: -15, entropy: 20 }
+          },
+          { 
+            text: '你认为“发疯”是？', 
+            A: '🧊 一种精神上的自由泳', 
+            B: '🔥 日常生活的必备技能',
+            mapA: { clarity: 5, boundary: 5, crazy: 5, social: 0, entropy: 5 },
+            mapB: { clarity: -5, boundary: -10, crazy: 25, social: -5, entropy: 15 }
+          },
+          { 
+            text: '领导说“这个需求很简单”，你心里想？', 
+            A: '🙄 “信你个鬼”', 
+            B: '🤬 “我这就去把产品经理打一顿”',
+            mapA: { clarity: 15, boundary: 5, crazy: 5, social: 5, entropy: 10 },
+            mapB: { clarity: -10, boundary: -15, crazy: 20, social: -10, entropy: 15 }
+          },
+          { 
+            text: '如果明天是世界末日，今晚你会？', 
+            A: '🛌 正常睡觉，反正也跑不掉', 
+            B: '🎉 把存款全花光，在街上裸奔',
+            mapA: { clarity: 20, boundary: 15, crazy: -10, social: 10, entropy: -20 },
+            mapB: { clarity: -20, boundary: -20, crazy: 30, social: -20, entropy: 30 }
+          },
+          { 
+            text: '你的精神状态更接近哪种天气？', 
+            A: '🌫️ 阴天，有点闷但很平静', 
+            B: '⛈️ 雷暴+冰雹+龙卷风',
+            mapA: { clarity: 10, boundary: 10, crazy: -15, social: 10, entropy: -10 },
+            mapB: { clarity: -15, boundary: -15, crazy: 25, social: -10, entropy: 30 }
+          },
+          { 
+            text: '朋友突然放鸽子，你通常会？', 
+            A: '😌 狂喜，立刻回家躺平', 
+            B: '😤 生气，在群里阴阳怪气三小时',
+            mapA: { clarity: 15, boundary: 20, crazy: -10, social: 25, entropy: -15 },
+            mapB: { clarity: -15, boundary: -15, crazy: 10, social: -15, entropy: 15 }
+          },
+          { 
+            text: '你觉得自己身体里住着几个灵魂？', 
+            A: '👤 1个，偶尔分裂', 
+            B: '👥 至少5个，每天都在开例会',
+            mapA: { clarity: 20, boundary: 10, crazy: -10, social: 5, entropy: -10 },
+            mapB: { clarity: -20, boundary: -15, crazy: 20, social: -5, entropy: 25 }
+          },
+          { 
+            text: '用一句话形容你的精神状态？', 
+            A: '🕊️ “平静地发疯”', 
+            B: '🤡 “发疯得很平静”',
+            mapA: { clarity: 5, boundary: 10, crazy: 0, social: 5, entropy: 5 },
+            mapB: { clarity: -10, boundary: -5, crazy: 15, social: -10, entropy: 10 }
+          }
+        ];
+
+        // ---------- 抽象人格库 (丰富抽象) ----------
+        const personalityMap = {
+          'high_clarity_low_crazy': {
+            title: '🧊 清醒的卡皮巴拉',
+            emoji: '🦫🧘',
+            quote: '世界乱套我睡觉，内心稳定得像个冰窖。',
+            desc: '你是抽象洪流中的定海神针，虽然偶尔内心万马奔腾，但外表永远波澜不惊。自我认知清晰得像4K屏，边界感比柏林墙还厚。发疯？不存在的，你在精神上已经退休了。'
+          },
+          'low_clarity_high_crazy': {
+            title: '🌪️ 混沌吗喽王',
+            emoji: '🐒💥',
+            quote: '精神状态：随时可崩，随地大小疯。',
+            desc: '你的内心是一锅沸腾的粥，分不清米和水。边界感约等于公共厕所的门——形同虚设。发疯是你的日常出厂设置，但奇怪的是，你疯得很有生命力，像一场行为艺术。'
+          },
+          'high_boundary_low_social': {
+            title: '🚪 结界仙人',
+            emoji: '🧙‍♂️🔮',
+            quote: '我的社交距离是：最好不要看见我。',
+            desc: '你拥有极其坚固的精神护盾，社交耗电极低，因为压根就不想社交。自我清晰？你甚至觉得自己是外星人来地球做田野调查。边界感强到能防弹。'
+          },
+          'high_entropy_high_social': {
+            title: '🎭 情绪万花筒',
+            emoji: '🎆😭😂',
+            quote: '上一秒emo，下一秒发疯，中间无缝衔接。',
+            desc: '你的情绪熵值爆表，像一盒被打翻的乐高，尖锐又五彩斑斓。社交对你来说是过山车，一会儿社恐一会儿社牛，但总体能耗巨大。不过你以此为乐，觉得稳定才是无聊。'
+          },
+          'balanced_madness': {
+            title: '⚖️ 仰卧起坐大师',
+            emoji: '🛌🏋️',
+            quote: '在躺平和卷之间反复弹跳，在疯与稳之间量子叠加。',
+            desc: '你是一个矛盾综合体：有时清醒得可怕，有时又疯得可爱。边界感时有时无，社交能耗看心情。你完美诠释了“抽象是一种生活方式”。'
+          },
+          'extreme_entropy': {
+            title: '🌀 熵增黑洞',
+            emoji: '🕳️✨',
+            quote: '混乱不是我的状态，混乱是我本身。',
+            desc: '你已经超越了发疯的范畴，进入了哲学意义上的“无序之美”。自我是什么？边界是什么？你只知道当下的情绪就是宇宙的真理。'
+          }
+        };
+
+        // 计算维度分数 (限制0-100)
+        const clamp = (val) => Math.min(100, Math.max(0, val));
+
+        const calculateDimensions = () => {
+          // 初始化得分0
+          let scores = { clarity: 0, boundary: 0, crazy: 0, social: 0, entropy: 0 };
+          
+          answers.value.forEach((ans, idx) => {
+            const q = questions[idx];
+            const map = ans === 'A' ? q.mapA : q.mapB;
+            for (let key in map) {
+              scores[key] = (scores[key] || 0) + map[key];
+            }
+          });
+          
+          // 映射到维度数组 (并 clamp)
+          dimensions[0].score = clamp(scores.clarity + 50);   // 基准偏移让分数更自然分布
+          dimensions[1].score = clamp(scores.boundary + 50);
+          dimensions[2].score = clamp(scores.crazy + 50);
+          dimensions[3].score = clamp(scores.social + 50);
+          dimensions[4].score = clamp(scores.entropy + 50);
+        };
+
+        const determinePersonality = () => {
+          const s = {
+            clarity: dimensions[0].score,
+            boundary: dimensions[1].score,
+            crazy: dimensions[2].score,
+            social: dimensions[3].score,
+            entropy: dimensions[4].score
+          };
+          
+          // 根据组合分配抽象人格
+          if (s.entropy >= 80) {
+            return personalityMap['extreme_entropy'];
+          } else if (s.clarity >= 65 && s.crazy <= 40) {
+            return personalityMap['high_clarity_low_crazy'];
+          } else if (s.clarity <= 35 && s.crazy >= 70) {
+            return personalityMap['low_clarity_high_crazy'];
+          } else if (s.boundary >= 70 && s.social <= 40) {
+            return personalityMap['high_boundary_low_social'];
+          } else if (s.entropy >= 60 && s.social >= 60) {
+            return personalityMap['high_entropy_high_social'];
+          } else {
+            return personalityMap['balanced_madness'];
+          }
+        };
+
+        // 开始测试
+        const startTest = () => {
+          status.value = 'testing';
+          currentIndex.value = 0;
+          answers.value = [];
+        };
+
+        const select = (option) => {
+          answers.value.push(option);
+          if (currentIndex.value < questions.length - 1) {
+            currentIndex.value++;
+          } else {
+            // 计算维度得分
+            calculateDimensions();
+            // 确定人格
+            const personality = determinePersonality();
+            result.title = personality.title;
+            result.emoji = personality.emoji;
+            result.quote = personality.quote;
+            result.desc = personality.desc;
+            status.value = 'result';
+          }
+        };
+
+        const reset = () => {
+          status.value = 'start';
+        };
+
+        // 保存图片
+        const shareResult = async () => {
+          if (!resultCard.value) return;
+          try {
+            const canvas = await html2canvas(resultCard.value, {
+              scale: 2.5,
+              backgroundColor: '#25173a',
+              allowTaint: false,
+              useCORS: true
+            });
+            const link = document.createElement('a');
+            link.download = `sbti-fa-feng-${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+          } catch (e) {
+            alert('截图生成失败，可手动截图～');
+          }
+        };
+
+        return {
+          status,
+          currentIndex,
+          answers,
+          resultCard,
+          result,
+          dimensions,
+          questions,
+          startTest,
+          select,
+          reset,
+          shareResult
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
